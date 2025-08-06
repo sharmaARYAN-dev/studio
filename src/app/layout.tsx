@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 
 export const metadata: Metadata = {
-  title: 'Calc-X',
-  description: 'A robust scientific calculator app for complex mathematical operations.',
+  title: 'Calculator',
+  description: 'A simple calculator app.',
 };
 
 export default function RootLayout({
