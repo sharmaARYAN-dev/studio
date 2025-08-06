@@ -57,15 +57,18 @@ export function Calculator() {
   
   const chooseOperation = (op: Operation) => {
     if (currentOperand === '' && previousOperand === '') return;
-    if (currentOperand === '' && previousOperand !== '') {
-      setOperation(op);
-      return;
+    if (previousOperand === '') {
+        setOperation(op);
+        setPreviousOperand(currentOperand);
+        setCurrentOperand('');
+        return;
     }
-    if (previousOperand !== '') {
-      compute(false);
+    if (currentOperand === '') {
+        setOperation(op);
+        return;
     }
+    compute(false);
     setOperation(op);
-    setPreviousOperand(currentOperand);
     setCurrentOperand('');
   };
 
