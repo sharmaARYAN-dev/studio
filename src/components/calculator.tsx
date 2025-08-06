@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { HistorySheet } from './history-sheet';
 import { useToast } from "@/hooks/use-toast"
-import { Divide, Equal, Minus, Plus, XIcon } from 'lucide-react';
+import { Divide, Equal, Minus, Percent, Plus, XIcon } from 'lucide-react';
 
 
 type Operation = '+' | '-' | '*' | '/';
@@ -126,6 +126,11 @@ export function Calculator() {
     setCurrentOperand(String(parseFloat(currentOperand) * -1));
   }
 
+  const handlePercent = () => {
+    if (currentOperand === '0' || currentOperand === '') return;
+    setCurrentOperand(String(parseFloat(currentOperand) / 100));
+  };
+
 
   const handleHistoryClick = (calc: string) => {
     const result = calc.split('=')[1]?.trim();
@@ -156,7 +161,7 @@ export function Calculator() {
         <div className="grid grid-cols-4 gap-3 w-full">
             <CalcButton variant="secondary" onClick={handleAllClear} className="bg-accent text-accent-foreground hover:bg-accent">C</CalcButton>
             <CalcButton variant="secondary" onClick={toggleSign} className="bg-accent text-accent-foreground hover:bg-accent text-2xl">+/-</CalcButton>
-            <CalcButton variant="secondary" onClick={() => addDigit('.')} className="bg-accent text-accent-foreground hover:bg-accent" >.</CalcButton>
+            <CalcButton variant="secondary" onClick={handlePercent} className="bg-accent text-accent-foreground hover:bg-accent"><Percent/></CalcButton>
             <CalcButton variant="default" onClick={() => chooseOperation('/')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Divide/></CalcButton>
 
             {[7, 8, 9].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
@@ -169,6 +174,7 @@ export function Calculator() {
             <CalcButton variant="default" onClick={() => chooseOperation('+')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Plus/></CalcButton>
             
             <CalcButton variant="secondary" onClick={() => addDigit('0')} className="col-span-2">0</CalcButton>
+            <CalcButton variant="secondary" onClick={() => addDigit('.')} className="bg-accent text-accent-foreground hover:bg-accent" >.</CalcButton>
             <CalcButton variant="default" onClick={() => compute()} className="bg-primary hover:bg-primary/90 text-primary-foreground"><Equal /></CalcButton>
         </div>
       </CardFooter>
