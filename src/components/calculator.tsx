@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { HistorySheet } from './history-sheet';
 import { useToast } from "@/hooks/use-toast"
-import { Divide, Equal, Minus, Percent, Plus, XIcon } from 'lucide-react';
+import { Divide, Equal, Minus, Percent, Plus, XIcon, Delete } from 'lucide-react';
 
 
 type Operation = '+' | '-' | '*' | '/';
@@ -38,32 +38,36 @@ export function Calculator() {
     setPreviousOperand('');
     setOperation(undefined);
   };
+  
+  const handleBackspace = () => {
+    if (currentOperand.length === 1) {
+      setCurrentOperand('0');
+      return;
+    }
+    setCurrentOperand(currentOperand.slice(0, -1));
+  };
 
   const addDigit = (digit: string) => {
     if (digit === '.' && currentOperand.includes('.')) return;
-    // Limit total length to prevent overflow
     if (currentOperand.length > 15) return;
     
-    // If an operation is set and we haven't started typing a new number, start a new one.
     if (operation && previousOperand && currentOperand === previousOperand) {
       setCurrentOperand(digit);
       return;
     }
     
-    // Default behavior
     setCurrentOperand((prev) => (prev === '0' && digit !== '.' ? digit : prev + digit));
   };
   
   const chooseOperation = (op: Operation) => {
-    // Scenario: 12 + 7 - -> should compute 12+7, then set up for next operation
     if (previousOperand !== '' && currentOperand !== '' && operation && currentOperand !== previousOperand) {
-      compute(false); // Compute but don't clear for next operation
+      compute(false); 
       setOperation(op);
     } else {
-      // Standard case: 12 + -> set op, store 12
       setOperation(op);
       if (currentOperand !== '') {
         setPreviousOperand(currentOperand);
+        setCurrentOperand('0');
       }
     }
   };
@@ -104,20 +108,18 @@ export function Calculator() {
         return;
     }
 
-    // Use toPrecision to handle floating point inaccuracies and limit total digits.
     const formattedResult = Number(result.toPrecision(15)).toString();
+    const calculation = `${previousOperand} ${operation} ${currentOperand} = ${formattedResult}`;
+    
+    setHistory(prev => [calculation, ...prev]);
+    setCurrentOperand(formattedResult);
+
     if (shouldClearOperation) {
-        // This is for '='
-        setHistory(prev => [`${previousOperand} ${operation} ${currentOperand} = ${formattedResult}`, ...prev]);
-        setCurrentOperand(formattedResult);
         setOperation(undefined);
         setPreviousOperand('');
     } else {
-        // This is for chained operations e.g. 5 + 5 +
-        setHistory(prev => [`${previousOperand} ${operation} ${currentOperand} = ${formattedResult}`, ...prev]);
         setPreviousOperand(formattedResult);
-        setCurrentOperand(formattedResult);
-        // The new operation is set in chooseOperation
+        setCurrentOperand(formattedResult); 
     }
   };
 
@@ -162,19 +164,19 @@ export function Calculator() {
             <CalcButton variant="secondary" onClick={handleAllClear} className="bg-accent text-accent-foreground hover:bg-accent">C</CalcButton>
             <CalcButton variant="secondary" onClick={toggleSign} className="bg-accent text-accent-foreground hover:bg-accent text-2xl">+/-</CalcButton>
             <CalcButton variant="secondary" onClick={handlePercent} className="bg-accent text-accent-foreground hover:bg-accent"><Percent/></CalcButton>
-            <CalcButton variant="default" onClick={() => chooseOperation('/')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Divide/></CalcButton>
+            <CalcButton variant="secondary" onClick={handleBackspace} className="bg-accent text-accent-foreground hover:bg-accent"><Delete/></CalcButton>
 
             {[7, 8, 9].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="default" onClick={() => chooseOperation('*')} className="bg-primary text-primary-foreground hover:bg-primary/90"><XIcon/></CalcButton>
+            <CalcButton variant="default" onClick={() => chooseOperation('/')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Divide/></CalcButton>
             
             {[4, 5, 6].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="default" onClick={() => chooseOperation('-')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Minus/></CalcButton>
-
+            <CalcButton variant="default" onClick={() => chooseOperation('*')} className="bg-primary text-primary-foreground hover:bg-primary/90"><XIcon/></CalcButton>
+            
             {[1, 2, 3].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="default" onClick={() => chooseOperation('+')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Plus/></CalcButton>
+            <CalcButton variant="default" onClick={() => chooseOperation('-')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Minus/></CalcButton>
             
             <CalcButton variant="secondary" onClick={() => addDigit('0')} className="col-span-2">0</CalcButton>
-            <CalcButton variant="secondary" onClick={() => addDigit('.')} className="bg-accent text-accent-foreground hover:bg-accent" >.</CalcButton>
+            <CalcButton variant="secondary" onClick={() => addDigit('.')} >.</CalcButton>
             <CalcButton variant="default" onClick={() => compute()} className="bg-primary hover:bg-primary/90 text-primary-foreground"><Equal /></CalcButton>
         </div>
       </CardFooter>
