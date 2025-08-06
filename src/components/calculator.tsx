@@ -164,17 +164,17 @@ export function Calculator() {
             <CalcButton variant="secondary" onClick={handleAllClear} className="bg-accent text-accent-foreground hover:bg-accent">C</CalcButton>
             <CalcButton variant="secondary" onClick={toggleSign} className="bg-accent text-accent-foreground hover:bg-accent text-2xl">+/-</CalcButton>
             <CalcButton variant="secondary" onClick={handlePercent} className="bg-accent text-accent-foreground hover:bg-accent"><Percent/></CalcButton>
-            <CalcButton variant="secondary" onClick={handleBackspace} className="bg-accent text-accent-foreground hover:bg-accent"><Delete/></CalcButton>
+            <CalcButton variant="default" onClick={() => chooseOperation('/')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Divide/></CalcButton>
 
             {[7, 8, 9].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="default" onClick={() => chooseOperation('/')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Divide/></CalcButton>
-            
-            {[4, 5, 6].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
             <CalcButton variant="default" onClick={() => chooseOperation('*')} className="bg-primary text-primary-foreground hover:bg-primary/90"><XIcon/></CalcButton>
             
-            {[1, 2, 3].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
+            {[4, 5, 6].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
             <CalcButton variant="default" onClick={() => chooseOperation('-')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Minus/></CalcButton>
             
+            {[1, 2, 3].map(n => <CalcButton key={n} variant="secondary" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
+            <CalcButton variant="default" onClick={() => chooseOperation('+')} className="bg-primary text-primary-foreground hover:bg-primary/90"><Plus/></CalcButton>
+
             <CalcButton variant="secondary" onClick={() => addDigit('0')} className="col-span-2">0</CalcButton>
             <CalcButton variant="secondary" onClick={() => addDigit('.')} >.</CalcButton>
             <CalcButton variant="default" onClick={() => compute()} className="bg-primary hover:bg-primary/90 text-primary-foreground"><Equal /></CalcButton>
