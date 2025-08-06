@@ -19,7 +19,7 @@ type Operation = '+' | '-' | '*' | '/';
 
 const CalcButton: FC<React.ComponentProps<typeof Button> & {label?: string}> = ({ children, className, label, ...props }) => (
   <Button
-    className={`h-16 text-xl font-bold transition-transform active:scale-95 md:h-20 md:text-2xl ${className}`}
+    className={`h-16 text-xl font-bold transition-all duration-150 ease-in-out hover:scale-105 active:scale-95 active:brightness-90 md:h-20 md:text-2xl rounded-lg shadow-md hover:shadow-lg ${className}`}
     aria-label={label || (typeof children === 'string' ? children : 'calculator button')}
     {...props}
   >
@@ -41,33 +41,45 @@ export function Calculator() {
   };
 
   const addDigit = (digit: string) => {
-    if (currentOperand.includes('.') && digit === '.') return;
+    if (digit === '.' && currentOperand.includes('.')) return;
     if (currentOperand.length > 15) return;
+    
+    if (operation && previousOperand && currentOperand === previousOperand) {
+      setCurrentOperand(digit);
+      return;
+    }
+    
     setCurrentOperand((prev) => (prev === '0' && digit !== '.' ? digit : prev + digit));
   };
   
   const chooseOperation = (op: Operation) => {
-    if (currentOperand === '' && previousOperand === '') return;
-
-    if (previousOperand !== '' && currentOperand !== '') {
-        compute(false);
-    }
-
-    setOperation(op);
-    
-    if (currentOperand !== '') {
+    if (previousOperand !== '' && currentOperand !== '' && operation) {
+      compute(false);
+      setOperation(op);
+      setCurrentOperand(previousOperand); 
+    } else {
+      setOperation(op);
+      if (currentOperand !== '') {
         setPreviousOperand(currentOperand);
-        setCurrentOperand('');
+      }
     }
   };
 
   const compute = (shouldClearOperation = true) => {
     let result: number;
     const prev = parseFloat(previousOperand);
-    const current = parseFloat(currentOperand || previousOperand);
-    if (isNaN(prev) || isNaN(current)) return;
+    const current = parseFloat(currentOperand);
 
-    switch (operation) {
+    if (isNaN(prev) || isNaN(current)) return;
+    
+    let tempOp = operation;
+    if(currentOperand === previousOperand && operation) {
+        // Keeps repeating the last operation on equals
+    } else if (operation) {
+        tempOp = operation;
+    }
+
+    switch (tempOp) {
       case '+':
         result = prev + current;
         break;
@@ -95,20 +107,21 @@ export function Calculator() {
     }
 
     const formattedResult = Number(result.toPrecision(15)).toString();
-    setHistory(prev => [`${previousOperand} ${operation} ${currentOperand} = ${formattedResult}`, ...prev]);
-    setCurrentOperand(formattedResult);
     if (shouldClearOperation) {
+        setHistory(prev => [`${previousOperand} ${operation} ${currentOperand} = ${formattedResult}`, ...prev]);
+        setCurrentOperand(formattedResult);
         setOperation(undefined);
         setPreviousOperand('');
     } else {
+        setHistory(prev => [`${previousOperand} ${operation} ${currentOperand} = ${formattedResult}`, ...prev]);
         setPreviousOperand(formattedResult);
+        setCurrentOperand(formattedResult);
     }
   };
 
   const toggleSign = () => {
-    const current = parseFloat(currentOperand);
-    if (isNaN(current) || current === 0) return;
-    setCurrentOperand(String(current * -1));
+    if (currentOperand === '0' || currentOperand === '') return;
+    setCurrentOperand(String(parseFloat(currentOperand) * -1));
   }
 
 
@@ -122,40 +135,39 @@ export function Calculator() {
   const displayValue = currentOperand || previousOperand || '0';
 
   return (
-    <Card className="w-full max-w-xs rounded-2xl shadow-2xl bg-black border-gray-800 overflow-hidden">
+    <Card className="w-full max-w-sm rounded-2xl shadow-2xl bg-card border-border overflow-hidden">
       <CardHeader className="flex-row items-center justify-between p-4">
-        <CardTitle className="text-3xl font-headline tracking-wider text-primary">Calc</CardTitle>
+        <CardTitle className="text-3xl font-headline tracking-wider text-primary font-extrabold">Calc</CardTitle>
         <HistorySheet history={history} onClearHistory={() => setHistory([])} onHistoryClick={handleHistoryClick} />
       </CardHeader>
 
       <CardContent className="p-4">
-        <div className="bg-gray-900/70 rounded-lg p-4 text-right mb-4 border border-gray-700">
-          <p className="text-muted-foreground text-lg break-words h-7">
+        <div className="bg-background/50 rounded-lg p-4 text-right mb-4 border border-border">
+          <p className="text-muted-foreground text-lg break-words h-7 font-mono">
             {previousOperand} {operation}
           </p>
-          <p className="text-5xl font-bold text-white break-words h-14">{displayValue}</p>
+          <p className="text-5xl font-bold text-foreground break-words h-14 font-mono">{displayValue}</p>
         </div>
       </CardContent>
 
-      <CardFooter className="p-4 bg-gray-900/30">
-        <div className="grid grid-cols-4 gap-2 w-full">
-            <CalcButton variant="secondary" onClick={handleAllClear} className="bg-destructive/20 text-destructive hover:bg-destructive/30 hover:text-destructive-foreground">C</CalcButton>
-            <CalcButton variant="secondary" onClick={toggleSign}><PlusSquare/></CalcButton>
-            <CalcButton variant="secondary" onClick={() => {}} className="invisible">%</CalcButton>
-            <CalcButton variant="secondary" onClick={() => chooseOperation('/')}><Divide/></CalcButton>
+      <CardFooter className="p-4 bg-background/30">
+        <div className="grid grid-cols-4 gap-3 w-full">
+            <CalcButton variant="secondary" onClick={handleAllClear} className="bg-destructive/80 text-destructive-foreground hover:bg-destructive">C</CalcButton>
+            <CalcButton variant="secondary" onClick={toggleSign} className="text-lg">+/-</CalcButton>
+            <CalcButton variant="secondary" onClick={() => addDigit('.')} >.</CalcButton>
+            <CalcButton variant="secondary" onClick={() => chooseOperation('/')} className="bg-accent text-accent-foreground hover:bg-accent/90"><Divide/></CalcButton>
 
             {[7, 8, 9].map(n => <CalcButton key={n} variant="outline" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="secondary" onClick={() => chooseOperation('*')}><XIcon/></CalcButton>
+            <CalcButton variant="secondary" onClick={() => chooseOperation('*')} className="bg-accent text-accent-foreground hover:bg-accent/90"><XIcon/></CalcButton>
             
             {[4, 5, 6].map(n => <CalcButton key={n} variant="outline" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="secondary" onClick={() => chooseOperation('-')}><Minus/></CalcButton>
+            <CalcButton variant="secondary" onClick={() => chooseOperation('-')} className="bg-accent text-accent-foreground hover:bg-accent/90"><Minus/></CalcButton>
 
             {[1, 2, 3].map(n => <CalcButton key={n} variant="outline" onClick={() => addDigit(String(n))}>{n}</CalcButton>)}
-            <CalcButton variant="secondary" onClick={() => chooseOperation('+')}><Plus/></CalcButton>
+            <CalcButton variant="secondary" onClick={() => chooseOperation('+')} className="bg-accent text-accent-foreground hover:bg-accent/90"><Plus/></CalcButton>
             
             <CalcButton variant="outline" onClick={() => addDigit('0')} className="col-span-2">0</CalcButton>
-            <CalcButton variant="outline" onClick={() => addDigit('.')}>.</CalcButton>
-            <CalcButton variant="default" onClick={() => compute()} className="bg-primary hover:bg-accent"><Equal/></CalcButton>
+            <CalcButton variant="default" onClick={() => compute()} className="bg-primary hover:bg-primary/90 text-primary-foreground col-span-2"><Equal className="w-8 h-8"/></CalcButton>
         </div>
       </CardFooter>
     </Card>
