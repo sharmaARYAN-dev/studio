@@ -12,7 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { HistorySheet } from './history-sheet';
 import { useToast } from "@/hooks/use-toast"
-import { Divide, Equal, Minus, Plus, PlusSquare, XIcon } from 'lucide-react';
+import { Divide, Equal, Minus, Plus, XIcon } from 'lucide-react';
 
 
 type Operation = '+' | '-' | '*' | '/';
@@ -53,10 +53,9 @@ export function Calculator() {
   };
   
   const chooseOperation = (op: Operation) => {
-    if (previousOperand !== '' && currentOperand !== '' && operation) {
+    if (previousOperand !== '' && currentOperand !== '' && operation && currentOperand !== previousOperand) {
       compute(false);
       setOperation(op);
-      setCurrentOperand(previousOperand); 
     } else {
       setOperation(op);
       if (currentOperand !== '') {
@@ -73,12 +72,7 @@ export function Calculator() {
     if (isNaN(prev) || isNaN(current)) return;
     
     let tempOp = operation;
-    if(currentOperand === previousOperand && operation) {
-        // Keeps repeating the last operation on equals
-    } else if (operation) {
-        tempOp = operation;
-    }
-
+    
     switch (tempOp) {
       case '+':
         result = prev + current;
@@ -132,7 +126,8 @@ export function Calculator() {
     }
   }
 
-  const displayValue = currentOperand || previousOperand || '0';
+  const displayValue = currentOperand;
+  const secondaryDisplayValue = previousOperand ? `${previousOperand} ${operation || ''}` : '';
 
   return (
     <Card className="w-full max-w-sm rounded-2xl shadow-2xl bg-card border-border overflow-hidden">
@@ -144,7 +139,7 @@ export function Calculator() {
       <CardContent className="p-4">
         <div className="bg-background/50 rounded-lg p-4 text-right mb-4 border border-border">
           <p className="text-muted-foreground text-lg break-words h-7 font-mono">
-            {previousOperand} {operation}
+            {secondaryDisplayValue}
           </p>
           <p className="text-5xl font-bold text-foreground break-words h-14 font-mono">{displayValue}</p>
         </div>
